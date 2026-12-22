@@ -1,0 +1,104 @@
+{
+  "author": {
+    "name": "25 Live Studios",
+    "email": "joey.jlws@gmail.com"
+  },
+  "build": {
+    "appId": "com.livestudios.blackoutalarm",
+    "artifactName": "BLACKOUT-ALARM-v${version}-${os}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "tracker/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Utility",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "maintainer": "25 Live Studios <joey.jlws@gmail.com>",
+      "extraResources": [
+        {
+          "from": "vendor/linux/bin",
+          "to": "bin",
+          "filter": [
+            "xdotool",
+            "xclip"
+          ]
+        },
+        {
+          "from": "vendor/linux/lib",
+          "to": "lib",
+          "filter": [
+            "libxdo.so.3"
+          ]
+        },
+        {
+          "from": "THIRD-PARTY-LICENSES.txt",
+          "to": "THIRD-PARTY-LICENSES.txt"
+        }
+      ]
+    },
+    "productName": "Blackout Alarm",
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Blackout Alarm",
+      "artifactName": "BLACKOUT-ALARM-v${version}-setup-win-x64.${ext}"
+    },
+    "asarUnpack": [
+      "**/node_modules/uiohook-napi/**",
+      "**/node_modules/get-windows/**"
+    ],
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libx11-6",
+        "libxinerama1",
+        "libxkbcommon0",
+        "libxmu6"
+      ]
+    }
+  },
+  "description": "Total black screensaver alarm clock with a time toggle, super loud annoying alarms, and a PIN-locked system-wide click tracker that logs to a file.",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "blackout-alarm",
+  "scripts": {
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win nsis portable",
+    "start": "electron .",
+    "test": "node test/schedule.test.js && node test/tracker.test.js",
+    "dist:deb": "electron-builder --linux deb"
+  },
+  "version": "1.1.1",
+  "homepage": "https://seabears25.github.io/design-showcase/",
+  "dependencies": {
+    "get-windows": "^10.0.0",
+    "uiohook-napi": "^1.5.5"
+  }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>Blackout Alarm</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- SETUP UI -->
+  <main id="setup">
+    <header>
+      <h1>Blackout Alarm</h1>
+      <p id="nextAlarm" class="next">No alarm set</p>
+    </header>
+
+    <section class="card">
+      <h2>Alarms</h2>
+      <div id="alarmList"></div>
+      <form id="alarmForm">
+        <div class="row">
+          <input type="time" id="fTime" required value="07:00">
+          <input type="text" id="fLabel" placeholder="Label (e.g. Wake up)" maxlength="60">
+        </div>
+        <div class="row">
+          <select id="fRepeat">
+            <option value="once">Once</option>
+            <option value="weekdays">Weekdays (Mon–Fri)</option>
+            <option value="weekends">Weekends (Sat–Sun)</option>
+            <option value="custom">Custom days</option>
+          </select>
+          <select id="fSound"></select>
+          <select id="fSnooze">
+            <option value="5">Snooze 5 min</option>
+            <option value="10">Snooze 10 min</option>
+          </select>
+        </div>
+        <div class="row days" id="fDays" hidden>
+          <label><input type="checkbox" value="0">Sun</label>
+          <label><input type="checkbox" value="1">Mon</label>
+          <label><input type="checkbox" value="2">Tue</label>
+          <label><input type="checkbox" value="3">Wed</label>
+          <label><input type="checkbox" value="4">Thu</label>
+          <label><input type="checkbox" value="5">Fri</label>
+          <label><input type="checkbox" value="6">Sat</label>
+        </div>
+        <div class="row">
+          <button type="submit" id="saveBtn" class="primary">Add alarm</button>
+          <button type="button" id="cancelEdit" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Sound — super loud &amp; annoying</h2>
+      <label class="slider">Volume <input type="range" id="volume" min="10" max="100" value="100"> <span id="volumeVal">100%</span></label>
+      <div id="soundTests" class="row wrap"></div>
+      <p class="hint">Sounds are generated live — no files, no network. Volume escalates over the first 30 seconds of a real alarm.</p>
+    </section>
+
+    <section class="card">
+      <h2>Black screen &amp; dismiss</h2>
+      <label><input type="checkbox" id="optAutoBlack" checked> Auto-enter black screen when idle</label>
+      <label class="slider">Idle seconds <input type="range" id="optIdle" min="10" max="600" step="10" value="60"> <span id="idleVal">60s</span></label>
+      <label><input type="checkbox" id="optFlash" checked> Flashing screen during alarm (max 3 flashes/sec)</label>
+      <label>Dismiss requires
+        <select id="optDismiss">
+          <option value="math">Solving a math problem</option>
+          <option value="hold">Holding the button 3 seconds</option>
+          <option value="either">Either one</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card" id="trackerCard">
+      <h2>Click Tracker <span id="trackingBadge" class="badge" hidden>● TRACKING</span><span id="pausedBadge" class="badge paused" hidden>❚❚ PAUSED</span></h2>
+      <p class="hint">Parental-monitoring prototype: logs clicks, key releases, and text changes system-wide to a plain text file on this computer — a numbered ordered list of events, in the order they happened. The red TRACKING indicator stays visible the whole time it is on; there is no hidden mode. Nothing is sent anywhere; you send the log file yourself. Password fields are never captured. While tracking is ON, these controls lock behind your PIN. Alarm and black screen never need the PIN.</p>
+      <div class="row wrap" id="trackerSubToggles">
+        <label><input type="checkbox" id="toggleClicks" checked> Clicks</label>
+        <label><input type="checkbox" id="toggleKeys" checked> Keys (OnKeyUp)</label>
+        <label><input type="checkbox" id="toggleChanges" checked> Changes (OnChange)</label>
+      </div>
+      <div class="row">
+        <button id="trackerToggle" class="primary huge">Start tracking</button>
+        <button id="trackerPause" hidden>Pause (Ctrl+Alt+P)</button>
+      </div>
+      <label><input type="checkbox" id="trackerCopy"> Copy clicked text to clipboard</label>
+      <label><input type="checkbox" id="trackerAutostart" checked> Start on login (opens minimized to tray; tracker resumes if it was on)</label>
+      <div class="row">
+        <button id="adminOpenBtn" type="button" class="primary">🔒 Admin Panel (PIN)</button>
+        <button id="quitBtn" type="button">Quit app</button>
+      </div>
+      <p class="hint" id="trackerStatus">Tracker is off.</p>
+      <p class="hint">Log text file: <code id="trackerLogPath">—</code></p>
+      <div class="row wrap">
+        <button id="trackerOpenLog" type="button">Open log folder</button>
+        <button id="trackerCopyPath" type="button">Copy log path</button>
+        <button id="trackerRelock" type="button" hidden>Re-lock controls</button>
+      </div>
+      <details>
+        <summary>Change PIN</summary>
+        <div class="row wrap">
+          <input type="password" id="pinCurrent" inputmode="numeric" autocomplete="off" placeholder="Current PIN">
+          <input type="password" id="pinNew" inputmode="numeric" autocomplete="off" placeholder="New PIN (4–12 digits)">
+          <button id="pinChangeBtn" type="button">Change PIN</button>
+        </div>
+        <p class="hint" id="pinChangeMsg"></p>
+      </details>
+      <p class="hint" id="trackerPlatformNote"></p>
+    </section>
+
+    <div class="row big-actions">
+      <button id="enterBlack" class="primary huge">⬛ Enter Black Screen</button>
+      <button id="testAlarm" class="danger huge">🔊 Test Alarm</button>
+    </div>
+    <p class="hint">In black screen: click / Space / T toggles the time. Esc or S exits. Mouse to the very top edge also exits.</p>
+  </main>
+
+  <!-- BLACK SCREEN -->
+  <div id="black" hidden>
+    <div id="blackClock" hidden>
+      <div id="blackTime">--:--</div>
+      <div id="blackDate"></div>
+      <div id="blackNext"></div>
+    </div>
+  </div>
+
+  <!-- RINGING -->
+  <div id="ringing" hidden>
+    <div id="ringLabel">ALARM</div>
+    <div id="ringTime">--:--</div>
+    <div id="mathBox">
+      <div id="mathQ"></div>
+      <div class="row center">
+        <input type="number" id="mathA" inputmode="numeric" autocomplete="off">
+        <button id="mathGo" class="primary">Dismiss</button>
+      </div>
+      <div id="mathMsg"></div>
+    </div>
+    <button id="holdBtn">Hold 3 seconds to dismiss</button>
+    <button id="snoozeBtn">SNOOZE <span id="snoozeMin">5</span> min (Space)</button>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <section id="adminPanel" hidden>
+    <header>
+      <h1>Admin Panel</h1>
+      <p class="next" id="adminStatus">—</p>
+    </header>
+    <section class="card">
+      <h2>Log</h2>
+      <div class="row wrap">
+        <select id="adminDay"></select>
+        <button id="adminExport" type="button" class="primary">Export log</button>
+        <button id="adminExportAll" type="button">Export all</button>
+        <button id="adminCopyLog" type="button">Copy log to clipboard</button>
+        <button id="adminOpenFolder" type="button">Open log folder</button>
+      </div>
+      <pre id="adminLogView">(no log yet)</pre>
+      <p class="hint" id="adminMsg"></p>
+    </section>
+    <section class="card">
+      <h2>Admin actions</h2>
+      <div class="row wrap">
+        <button id="adminTrackerToggle" type="button">Stop tracking</button>
+        <button id="adminPause" type="button">Pause</button>
+        <button id="adminAutostart" type="button">Start on login: ON</button>
+        <button id="adminQuit" type="button" class="danger">Quit app</button>
+        <button id="adminClose" type="button">Lock &amp; close panel</button>
+      </div>
+      <p class="hint">Panel auto-locks after 2 minutes idle or when closed. Reopening needs the PIN again. Change PIN is in the Click Tracker section.</p>
+    </section>
+  </section>
+
+  <!-- PIN PROMPT -->
+  <div id="pinModal" hidden>
+    <div id="pinBox">
+      <h2 id="pinTitle">Enter PIN</h2>
+      <p class="hint" id="pinPurpose">Tracker controls are locked while tracking is on.</p>
+      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      <p class="hint" id="pinMsg"></p>
+      <div class="row center">
+        <button id="pinOk" class="primary">Unlock</button>
+        <button id="pinCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+<script src="schedule.js"></script>
+<script src="sounds.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
