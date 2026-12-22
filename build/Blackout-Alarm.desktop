@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Blackout Alarm
+GenericName=Alarm Clock
+Comment=Total black screensaver alarm clock with a time toggle, super loud annoying alarms, and a PIN-locked system-wide click tracker that logs to a file.
+Exec="/opt/Blackout Alarm/blackout-alarm" %U
+Terminal=false
+Type=Application
+Icon=blackout-alarm
+StartupWMClass=Blackout Alarm
+StartupNotify=true
+Categories=Utility;Clock;
+Keywords=alarm;clock;timer;parental;tracking;

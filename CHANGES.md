@@ -1,5 +1,9 @@
 # Changes
 
+## v1.1.3
+- Brute-force applications-menu visibility in the .deb install step: per-user menu entry and Desktop launcher copies, icon/desktop database refresh, plus a double-clickable Blackout-Alarm.desktop launcher inside the install folder.
+END OF CHANGE
+
 ## v1.1.2
 - Fix applications-menu registration with a richer desktop entry (GenericName, Keywords, Clock category, StartupNotify) and ship a double-click AppImage build.
 END OF CHANGE
