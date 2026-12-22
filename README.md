@@ -1,4 +1,4 @@
-# Blackout Alarm v1.1.1
+# Blackout Alarm v1.1.2
 
 Free Electron alarm clock: a **total black screen** (#000000, fullscreen, cursor hidden, screen kept awake) with a **time toggle**, **super loud, annoying alarms** generated live with WebAudio, and a **PIN-locked system-wide activity tracker** (parental-monitoring prototype, always-visible TRACKING indicator) that logs clicks, keys, and changes to a plain text ordered-list file. No accounts, no network — the click log never leaves your computer unless you send the file yourself.
 
@@ -9,8 +9,8 @@ npm start
 ```
 
 ## Packaged builds
-- Linux: `BLACKOUT-ALARM-v1.1.1-linux-amd64.deb` — just double-click it to install (or `sudo apt install ./BLACKOUT-ALARM-v1.1.1-linux-amd64.deb`). One install, nothing extra: `xdotool`, `xclip`, and `libxdo.so.3` are bundled inside the app.
-- Windows: `BLACKOUT-ALARM-v1.1.0-setup-win-x64.exe` (unchanged in v1.1.1, which is a Linux-packaging fix) — installer (Start Menu + desktop shortcut, uninstaller). Unsigned, so SmartScreen may warn once: "More info → Run anyway".
+- Linux: `BLACKOUT-ALARM-v1.1.2-linux-amd64.deb` — just double-click it to install (or `sudo apt install ./BLACKOUT-ALARM-v1.1.2-linux-amd64.deb`). One install, nothing extra: `xdotool`, `xclip`, and `libxdo.so.3` are bundled inside the app.
+- Windows: `BLACKOUT-ALARM-v1.1.0-setup-win-x64.exe` (unchanged in v1.1.2, which is a Linux-packaging fix) — installer (Start Menu + desktop shortcut, uninstaller). Unsigned, so SmartScreen may warn once: "More info → Run anyway".
 
 Build your own: `npm run dist:deb` / `npm run dist:win` (electron-builder; use `umask 022` so package files aren't root-only).
 

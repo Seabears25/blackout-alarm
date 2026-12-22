@@ -1,5 +1,9 @@
 # Changes
 
+## v1.1.2
+- Fix applications-menu registration with a richer desktop entry (GenericName, Keywords, Clock category, StartupNotify) and ship a double-click AppImage build.
+END OF CHANGE
+
 ## v1.1.1
 - Bundle xdotool, xclip, and libxdo inside the Linux package so the .deb installs in one step with no separate dependency install.
 END OF CHANGE

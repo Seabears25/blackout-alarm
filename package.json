@@ -14,7 +14,7 @@
       "package.json"
     ],
     "linux": {
-      "category": "Utility",
+      "category": "Utility;Clock",
       "target": [
         "AppImage",
         "deb"
@@ -40,7 +40,14 @@
           "from": "THIRD-PARTY-LICENSES.txt",
           "to": "THIRD-PARTY-LICENSES.txt"
         }
-      ]
+      ],
+      "desktop": {
+        "GenericName": "Alarm Clock",
+        "Keywords": "alarm;clock;timer;parental;tracking;",
+        "Categories": "Utility;Clock;",
+        "StartupNotify": "true",
+        "Terminal": "false"
+      }
     },
     "productName": "Blackout Alarm",
     "win": {
@@ -95,7 +102,7 @@
     "test": "node test/schedule.test.js && node test/tracker.test.js",
     "dist:deb": "electron-builder --linux deb"
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "homepage": "https://seabears25.github.io/design-showcase/",
   "dependencies": {
     "get-windows": "^10.0.0",
